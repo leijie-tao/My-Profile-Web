@@ -8,10 +8,10 @@ A full-page slide portfolio website showcasing my background in software enginee
 
 1. **Home** — Hero with photo, CTA buttons, social links
 2. **About** — Background summary, floating tech icons, stats cards
-3. **Skills** — Backend, Frontend, Data & AI, Tools, Business & Strategy, AI-assisted dev
-4. **Journey** — Experience & Education timeline with tab switcher
-5. **Projects** — MarketLens, Employee Management System, SV Housing Market Analysis
-6. **Contact** — Email CTA, LinkedIn/GitHub/Resume links, availability status
+3. **Skills** — Languages, Backend & Web, Databases & Data, Testing & DevOps, LLM Engineering & AI Tools, Business experience
+4. **Journey** — Experience (YouDescribe research, AdReady AI internship, China Merchants Shekou) & Education timeline with tab switcher
+5. **Projects** — YouDescribe RefineAD, AdReady AI, MarketLens, Nahbar, Sky Take-Out, Small-GoT
+6. **Contact** — Email CTA, LinkedIn/GitHub links, availability status
 
 ## Tech Stack
 
@@ -29,7 +29,7 @@ A full-page slide portfolio website showcasing my background in software enginee
 - Previous/next section buttons
 - Keyboard navigation (Arrow keys)
 - Entrance animations via Intersection Observer
-- Internal scrolling for content-heavy sections (Skills, Journey)
+- Internal scrolling for content-heavy sections (Skills, Journey, Projects)
 - Animated gradient background orbs
 - Responsive design
 

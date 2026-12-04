@@ -5,7 +5,6 @@ const API_BASE_URL = 'http://localhost:8000/api';
 document.addEventListener('DOMContentLoaded', function() {
     initFullPage();
     initBackgroundOrbs();
-    setupJourneyTabs();
 });
 
 // ===== Full-page Slide Controller =====
@@ -148,20 +147,4 @@ function initBackgroundOrbs() {
 }
 
 // ===== Journey Tab Switching =====
-function setupJourneyTabs() {
-    const expPanel = document.getElementById('jnExperience');
-    const eduPanel = document.getElementById('jnEducation');
-    if (!expPanel || !eduPanel) return;
-    document.querySelectorAll('.jn-tab').forEach(tab => {
-        tab.addEventListener('click', function() {
-            document.querySelectorAll('.jn-tab').forEach(t => t.classList.remove('active'));
-            this.classList.add('active');
-            expPanel.style.display = this.dataset.target === 'experience' ? '' : 'none';
-            eduPanel.style.display = this.dataset.target === 'education' ? '' : 'none';
-            // Reset scroll position on tab switch
-            const wrapper = document.querySelector('#sec-timeline .fp-scroll-wrap');
-            if (wrapper) wrapper.scrollTop = 0;
-        });
-    });
-}
 

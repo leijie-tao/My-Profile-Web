@@ -81,3 +81,7 @@ dmypy.json
 # Generated files
 *.pyc
 *.pyo
+
+# Private resume materials (not for the public repo)
+leijie_resume_internship_context.md
+CV_*.pdf
