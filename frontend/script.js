@@ -23,6 +23,10 @@ function initFullPage() {
 
         const goingDown = index > currentSection;
 
+        // Always enter a section at its top, so the title is visible
+        const incomingScroller = sections[index].querySelector('.fp-scroll-wrap') || sections[index];
+        incomingScroller.scrollTop = 0;
+
         // Prepare incoming section position
         sections[index].style.transition = 'none';
         sections[index].classList.remove('exit-up', 'exit-down', 'active');
@@ -70,33 +74,169 @@ function initFullPage() {
         });
     }
 
-    // --- Click handlers ---
-    // Dots
-    dots.forEach(dot => {
-        dot.addEventListener('click', () => goToSection(parseInt(dot.dataset.index)));
+    // --- Mode: full-page slides on desktop, natural scrolling on phones/tablets ---
+    const flowQuery = window.matchMedia('(max-width: 991.98px), (max-height: 560px)');
+    const isFlowMode = () => flowQuery.matches;
+
+    function showAllForFlow() {
+        document.querySelectorAll('.anim-item').forEach(el => el.classList.add('animated'));
+    }
+
+    flowQuery.addEventListener('change', () => {
+        if (isFlowMode()) {
+            showAllForFlow();
+        } else {
+            window.scrollTo(0, 0);
+            const scroller = getScroller(sections[currentSection]);
+            if (scroller) scroller.scrollTop = 0;
+        }
     });
 
-    // Nav links
+    // Navigate: slide on desktop, smooth scroll on phones/tablets
+    function navigate(index) {
+        if (isFlowMode()) {
+            const target = sections[index];
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const menu = document.getElementById('navbarNav');
+            if (menu && menu.classList.contains('show') && window.bootstrap) {
+                window.bootstrap.Collapse.getOrCreateInstance(menu).hide();
+            }
+            return;
+        }
+        goToSection(index);
+    }
+
+    // --- Click handlers ---
+    dots.forEach(dot => {
+        dot.addEventListener('click', () => navigate(parseInt(dot.dataset.index)));
+    });
+
     navLinks.forEach(link => {
         link.addEventListener('click', (e) => {
             e.preventDefault();
-            goToSection(parseInt(link.dataset.index));
+            navigate(parseInt(link.dataset.index));
         });
     });
 
-    // Scroll indicators + back-to-top + any data-goto
     document.querySelectorAll('[data-goto]').forEach(el => {
         el.addEventListener('click', (e) => {
             e.preventDefault();
-            goToSection(parseInt(el.dataset.goto));
+            navigate(parseInt(el.dataset.goto));
         });
     });
 
-    // --- Mouse wheel: internal scroll only, no page navigation ---
-    // (no handler needed — natural scroll behavior within sections)
+    // --- Wheel / trackpad / swipe paging (desktop mode) ---
+    // A section with long content scrolls internally first; the page only
+    // flips once that content is scrolled to its edge.
+    const NAV_COOLDOWN = 1000;      // ms after a flip during which input is ignored
+    const WHEEL_THRESHOLD = 40;
+    const SWIPE_THRESHOLD = 60;
+    let lastNavTime = 0;
+    let wheelAccum = 0;
 
-    // --- Keyboard navigation ---
+    function getScroller(section) {
+        return section.querySelector('.fp-scroll-wrap') || section;
+    }
+
+    const EDGE_TOLERANCE = 4; // px; covers fractional scroll positions on high-DPI screens
+
+    function atEdge(scroller, direction) {
+        if (scroller.scrollHeight <= scroller.clientHeight + EDGE_TOLERANCE) return true;
+        if (direction > 0) return Math.ceil(scroller.scrollTop + scroller.clientHeight) >= scroller.scrollHeight - EDGE_TOLERANCE;
+        return scroller.scrollTop <= EDGE_TOLERANCE;
+    }
+
+    function tryPage(direction) {
+        const now = Date.now();
+        if (isAnimating || now - lastNavTime < NAV_COOLDOWN) return false;
+        const next = currentSection + direction;
+        if (next < 0 || next >= sections.length) return false;
+        lastNavTime = now;
+        goToSection(next);
+        return true;
+    }
+
+    // A "gesture" is one swipe (or wheel spin) plus its trackpad momentum.
+    // A new gesture starts after a pause (GESTURE_GAP), a change of direction,
+    // or a fresh swipe during momentum: momentum only slows down, so a sudden
+    // jump in speed means the user swiped again.
+    // Only a gesture that STARTS at the edge may flip the page, and only once:
+    // reaching the bottom of a long section never flips by itself;
+    // the user swipes again from the bottom.
+    const GESTURE_GAP = 180;
+    let lastWheelTime = 0;
+    let lastAbsDelta = 0;
+    let gestureDirection = 0;
+    let gestureCanFlip = false;
+    let gestureFlipped = false;
+
+    window.addEventListener('wheel', (e) => {
+        if (isFlowMode() || e.ctrlKey || e.deltaY === 0) return;
+        const now = Date.now();
+        const direction = e.deltaY > 0 ? 1 : -1;
+        const scroller = getScroller(sections[currentSection]);
+        const edge = atEdge(scroller, direction);
+
+        const absDelta = Math.abs(e.deltaY);
+        const freshSwipe = absDelta >= 12 && absDelta > lastAbsDelta * 1.8 + 4;
+        const blockedGesture = !gestureCanFlip || gestureFlipped;
+        lastAbsDelta = absDelta;
+
+        if (now - lastWheelTime > GESTURE_GAP || direction !== gestureDirection ||
+            (freshSwipe && blockedGesture && now - lastNavTime >= NAV_COOLDOWN)) {
+            gestureDirection = direction;
+            gestureCanFlip = edge;
+            gestureFlipped = false;
+            wheelAccum = 0;
+        }
+        lastWheelTime = now;
+
+        // While a flip is animating, and for the rest of the gesture that caused it,
+        // swallow the leftover (momentum) events so they don't scroll the new page.
+        if (gestureFlipped || isAnimating || now - lastNavTime < NAV_COOLDOWN) {
+            e.preventDefault();
+            return;
+        }
+
+        if (!edge) return; // let the section scroll itself
+
+        e.preventDefault();
+        if (!gestureCanFlip) return;
+        wheelAccum += e.deltaY;
+        if (Math.abs(wheelAccum) >= WHEEL_THRESHOLD) {
+            wheelAccum = 0;
+            if (tryPage(direction)) {
+                gestureCanFlip = false;
+                gestureFlipped = true;
+            }
+        }
+    }, { passive: false });
+
+    let touchStartY = null;
+    let touchStartEdges = { up: false, down: false };
+
+    window.addEventListener('touchstart', (e) => {
+        if (isFlowMode() || e.touches.length !== 1) return;
+        touchStartY = e.touches[0].clientY;
+        const scroller = getScroller(sections[currentSection]);
+        touchStartEdges = { up: atEdge(scroller, -1), down: atEdge(scroller, 1) };
+    }, { passive: true });
+
+    window.addEventListener('touchend', (e) => {
+        if (isFlowMode() || touchStartY === null) return;
+        const dy = touchStartY - e.changedTouches[0].clientY;
+        touchStartY = null;
+        if (Math.abs(dy) < SWIPE_THRESHOLD) return;
+        const direction = dy > 0 ? 1 : -1;
+        // Only flip if the content was already at its edge when the swipe began
+        if ((direction > 0 && touchStartEdges.down) || (direction < 0 && touchStartEdges.up)) {
+            tryPage(direction);
+        }
+    }, { passive: true });
+
+    // --- Keyboard navigation (desktop mode) ---
     document.addEventListener('keydown', function(e) {
+        if (isFlowMode()) return;
         if (['ArrowDown', 'PageDown'].includes(e.key)) {
             e.preventDefault();
             goToSection(currentSection + 1);
@@ -109,7 +249,11 @@ function initFullPage() {
 
     // --- Initial state ---
     updateUI();
-    triggerAnimations(0);
+    if (isFlowMode()) {
+        showAllForFlow();
+    } else {
+        triggerAnimations(0);
+    }
 }
 
 // ===== Background Orbs =====
@@ -146,5 +290,4 @@ function initBackgroundOrbs() {
     });
 }
 
-// ===== Journey Tab Switching =====
 

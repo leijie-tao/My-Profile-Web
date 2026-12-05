@@ -2552,3 +2552,69 @@ h1, h2, h3, h4, h5, h6 {
 #sec-skills .fp-prev-label {
     display: none;
 }
+
+/* ===== Phones, tablets and short screens: natural vertical scrolling =====
+   Must match flowQuery in script.js */
+@media (max-width: 991.98px), (max-height: 560px) {
+    body {
+        overflow-x: hidden;
+        overflow-y: auto;
+        height: auto;
+    }
+
+    .fp-container {
+        height: auto;
+        overflow: visible;
+    }
+
+    .fp-section,
+    .fp-section.exit-up,
+    .fp-section.exit-down {
+        position: relative;
+        height: auto;
+        min-height: auto;
+        transform: none;
+        opacity: 1;
+        pointer-events: all;
+        transition: none;
+        overflow: visible;
+        scroll-margin-top: 56px;
+    }
+
+    .fp-inner {
+        min-height: auto;
+        padding: 80px 0 32px;
+    }
+
+    .fp-scroll-wrap {
+        height: auto;
+        overflow: visible;
+        padding-bottom: 32px;
+    }
+
+    .fp-section:has(.fp-scroll-wrap)::after,
+    .fp-prev-btn,
+    .fp-scroll-indicator,
+    .fp-indicator-fade,
+    .fp-dots {
+        display: none;
+    }
+
+    #sec-contact {
+        padding: 48px 0 24px;
+    }
+
+    .ct-content {
+        height: auto;
+        min-height: 70vh;
+    }
+
+    .fp-back-top-circle {
+        display: none;
+    }
+
+    .fp-copyright {
+        position: static;
+        margin-top: 1.5rem;
+    }
+}
