@@ -932,6 +932,19 @@ h1, h2, h3, h4, h5, h6 {
     white-space: nowrap;
 }
 
+.ab-proof-project {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    flex: 1;
+}
+
+.ab-proof-project i {
+    color: var(--accent-color);
+    font-size: 0.75rem;
+    margin-right: 0.4rem;
+}
+
 .ab-proof-caption {
     font-size: 0.78rem;
     color: var(--text-light);
@@ -1336,6 +1349,30 @@ h1, h2, h3, h4, h5, h6 {
     color: var(--text-light);
     line-height: 1.7;
     margin-bottom: 0.8rem;
+}
+
+.pj-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+}
+
+.pj-bullets {
+    margin: 0 0 0.8rem;
+    padding-left: 1rem;
+    font-size: 12px;
+    color: var(--text-light);
+    line-height: 1.6;
+}
+
+.pj-bullets li {
+    margin-bottom: 0.3rem;
+}
+
+.pj-bullets li::marker {
+    color: var(--pj-accent);
 }
 
 .pj-links {
@@ -2341,4 +2378,177 @@ h1, h2, h3, h4, h5, h6 {
         grid-auto-flow: row;
         grid-template-rows: none;
     }
+}
+
+/* ===== Skills: fit on one screen ===== */
+#sec-skills .section-main-title {
+    font-size: 2.4rem;
+    margin-bottom: 0.4rem !important;
+}
+
+#sec-skills .section-label {
+    margin-bottom: 0.4rem;
+}
+
+#sec-skills .ts-subtitle {
+    margin-bottom: 1rem !important;
+    font-size: 0.95rem;
+}
+
+.ts-grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.ts-card {
+    padding: 0.85rem 0.95rem;
+}
+
+.ts-card.ts-wide {
+    grid-column: auto;
+}
+
+.ts-card.ts-wide .ts-list {
+    display: block;
+}
+
+.ts-title {
+    font-size: 0.68rem;
+    margin-bottom: 0.4rem;
+}
+
+.ts-item {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    column-gap: 0.55rem;
+    align-items: center;
+    padding: 0.28rem 0;
+}
+
+.ts-icon {
+    width: 20px;
+    font-size: 1.05rem;
+    grid-row: span 2;
+}
+
+.ts-name {
+    font-size: 0.84rem;
+    white-space: normal;
+    line-height: 1.25;
+}
+
+.ts-used {
+    grid-column: 2;
+    margin-left: 0;
+    text-align: left;
+    font-size: 0.68rem;
+    line-height: 1.3;
+}
+
+.ts-ai-card {
+    padding: 0.9rem 1.25rem;
+}
+
+.ts-ai-head {
+    margin-bottom: 0.4rem;
+}
+
+.ts-ai-head .ts-ai-tools {
+    margin: 0 0 0 auto;
+}
+
+.ts-ai-list {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: none;
+    grid-auto-flow: row;
+    column-gap: 1.5rem;
+}
+
+.ts-ai-item {
+    align-items: flex-start;
+    padding: 0.4rem 0;
+}
+
+.ts-ai-name {
+    font-size: 0.86rem;
+}
+
+.ts-ai-desc {
+    font-size: 0.74rem;
+    line-height: 1.4;
+}
+
+.ts-ai-item .ts-used {
+    margin-left: auto;
+    text-align: right;
+    white-space: nowrap;
+    padding-top: 0.1rem;
+}
+
+@media (max-width: 1200px) {
+    .ts-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .ts-ai-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .ts-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .ts-ai-head .ts-ai-tools {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 576px) {
+    .ts-grid,
+    .ts-ai-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Skills: tighter rows so it fits 1280x800 */
+#sec-skills .section-main-title {
+    font-size: 2.2rem;
+}
+
+.ts-item {
+    padding: 0.16rem 0;
+}
+
+.ts-name {
+    font-size: 0.82rem;
+    line-height: 1.2;
+}
+
+.ts-used {
+    line-height: 1.25;
+}
+
+.ts-ai-item {
+    padding: 0.3rem 0;
+}
+
+.ts-ai-desc {
+    line-height: 1.3;
+}
+
+.ts-ai-used {
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: #8a8f98;
+    margin-left: 0.5rem;
+}
+
+.ts-card {
+    padding: 0.75rem 0.9rem;
+}
+
+/* Skills: keep the "back to About" hint clear of the title */
+#sec-skills .fp-prev-label {
+    display: none;
 }
